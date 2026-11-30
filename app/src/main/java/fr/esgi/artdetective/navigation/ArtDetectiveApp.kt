@@ -61,7 +61,7 @@ fun ArtDetectiveApp() {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Destinations.HOME) {
-                HomeScreen(onStartInvestigation = { navController.navigate(Destinations.investigation(1)) })
+                HomeScreen(onStartInvestigation = { navController.navigate(Destinations.investigation(27992)) })
             }
             composable(Destinations.GALLERY) {
                 GalleryScreen(artworks, onOpenInvestigation = { id -> navController.navigate(Destinations.investigation(id)) })
