@@ -55,7 +55,7 @@ class InvestigationViewModel(
     }
 
     fun revealHint() {
-        val state = _uiState.value;
+        val state = _uiState.value
         val investigation = state.investigation ?: return
 
         if (state.answerResult != null) return

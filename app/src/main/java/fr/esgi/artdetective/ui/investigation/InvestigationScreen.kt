@@ -100,7 +100,6 @@ fun InvestigationContent(
             onSubmit,
             onOpenArtist
         )
-
     }
 }
 
