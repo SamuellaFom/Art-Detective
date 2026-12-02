@@ -8,7 +8,7 @@ data class ArtworkResponseDto(
 )
 
 data class ArtworksResponseDto(
-    val data: List<ArtworkDto>
+    val data: List<ArtworkDto>?
 )
 data class ArtworkDto(
     val id: Int?,

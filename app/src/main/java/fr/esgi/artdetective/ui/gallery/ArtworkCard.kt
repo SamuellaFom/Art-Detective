@@ -25,9 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import fr.esgi.artdetective.domain.model.Artwork
-
 @Composable
-public fun ArtworkCard(
+fun ArtworkCard(
     artwork: Artwork,
     isLocked: Boolean,
     onClick: () -> Unit,

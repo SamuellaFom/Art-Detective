@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 data class ArtworkUiState (
     val artworks: List<Artwork> = emptyList(),
@@ -40,8 +41,8 @@ class GalleryViewModel(
     private val getAllArtworksUseCase: GetAllArtworksUseCase,
     private val observeUnlockedArtworksUseCase: ObserveUnlockedArtworksUseCase
 ): ViewModel() {
-    private val _uiState = MutableStateFlow(ArtworkUiState());
-    val uiState: StateFlow<ArtworkUiState> = _uiState.asStateFlow();
+    private val _uiState = MutableStateFlow(ArtworkUiState())
+    val uiState: StateFlow<ArtworkUiState> = _uiState.asStateFlow()
 
    init {
        getAll()
@@ -67,9 +68,10 @@ class GalleryViewModel(
                 _uiState.update { it.copy(artworks = result, isLoading = false) }
             } catch (e: Exception) {
                 _uiState.update {
+                    if (e is CancellationException) throw e
                     it.copy(
                         isLoading = false,
-                        error = e.localizedMessage ?: "Erreur lors du chargement des œuvres"
+                        error = "Impossible de charger les œuvres."
                     )
                 }
             }

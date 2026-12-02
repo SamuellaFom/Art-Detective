@@ -22,7 +22,7 @@ class RemoteArtworkRepository(private val api: ArtInstituteApi): ArtworkReposito
             page = page
         )
 
-        return response.data.mapNotNull { it.toDomainOrNull() }
+        return response.data?.mapNotNull { it.toDomainOrNull() } ?: emptyList()
     }
 
     override suspend fun getArtwork(id: Int): Artwork? {
