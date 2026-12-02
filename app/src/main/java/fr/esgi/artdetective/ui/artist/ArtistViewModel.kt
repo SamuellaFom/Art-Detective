@@ -57,6 +57,4 @@ class ArtistViewModel(
     fun toggleFavorite(artworkId: Int) {
         progressRepository.toggleFavorite(artworkId)
     }
-
-
 }
