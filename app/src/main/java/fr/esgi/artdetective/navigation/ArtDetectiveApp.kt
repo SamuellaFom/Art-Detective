@@ -24,6 +24,8 @@ import fr.esgi.artdetective.ui.gallery.GalleryScreen
 import fr.esgi.artdetective.ui.gallery.GalleryViewModel
 import fr.esgi.artdetective.ui.gallery.GalleryViewModelFactory
 import fr.esgi.artdetective.ui.home.HomeScreen
+import fr.esgi.artdetective.ui.home.HomeViewModel
+import fr.esgi.artdetective.ui.home.HomeViewModelFactory
 import fr.esgi.artdetective.ui.investigation.InvestigationScreen
 
 @Composable
@@ -37,6 +39,10 @@ fun ArtDetectiveApp() {
 
     val galleryViewModel: GalleryViewModel = viewModel(
         factory = remember(container) { GalleryViewModelFactory(container) }
+    )
+
+    val homeViewModel: HomeViewModel = viewModel(
+        factory = remember(container) { HomeViewModelFactory(container) }
     )
 
     val selectTab: (BottomTab) -> Unit = { tab ->
@@ -69,7 +75,10 @@ fun ArtDetectiveApp() {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Destinations.HOME) {
-                HomeScreen(onStartInvestigation = { navController.navigate(Destinations.investigation(1)) })
+                HomeScreen(
+                    viewModel = homeViewModel,
+                    onStartInvestigation = { id -> navController.navigate(Destinations.investigation(id)) }
+                )
             }
             composable(Destinations.GALLERY) {
                 GalleryScreen(galleryViewModel, onOpenInvestigation = { id -> navController.navigate(Destinations.investigation(id)) })
