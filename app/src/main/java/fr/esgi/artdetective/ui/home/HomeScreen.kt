@@ -10,12 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
@@ -24,14 +29,20 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import fr.esgi.artdetective.domain.model.Artwork
+import java.text.NumberFormat
+import java.util.Locale
 
+private fun formatNumber(value: Int): String =
+    NumberFormat.getIntegerInstance(Locale.FRANCE).format(value)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    onStartInvestigation: (Int) -> Unit
+    onStartInvestigation: (Int) -> Unit,
+    onSearchClick: () -> Unit
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
 
@@ -42,6 +53,8 @@ fun HomeScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        HomeHeader(onSearchClick)
+
         RankCard(state)
 
         Row(
@@ -54,6 +67,34 @@ fun HomeScreen(
         }
 
         DailyInvestigationCard(state.dailyInvestigation, onStartInvestigation)
+    }
+}
+
+@Composable
+private fun HomeHeader(onSearchClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = "ART DETECTIVE",
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 2.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = "Bonjour, détective",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        FilledTonalIconButton(onClick = onSearchClick) {
+            Icon(Icons.Default.Search, contentDescription = "Rechercher une œuvre")
+        }
     }
 }
 
@@ -89,9 +130,9 @@ private fun RankCard(state: HomeUiState) {
                 }
                 Text(
                     text = if (nextRank != null) {
-                        "${state.progress.xp} / ${nextRank.minXp} XP"
+                        "${formatNumber(state.progress.xp)} / ${formatNumber(nextRank.minXp)} XP"
                     } else {
-                        "${state.progress.xp} XP"
+                        "${formatNumber(state.progress.xp)} XP"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
@@ -108,7 +149,7 @@ private fun RankCard(state: HomeUiState) {
 
             Text(
                 text = if (nextRank != null && xpToNextRank != null) {
-                    "Encore $xpToNextRank XP pour devenir ${nextRank.title}"
+                    "Encore ${formatNumber(xpToNextRank)} XP pour devenir ${nextRank.title}"
                 } else {
                     "Niveau maximum"
                 },

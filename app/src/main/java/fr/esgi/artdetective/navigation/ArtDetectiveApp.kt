@@ -77,7 +77,8 @@ fun ArtDetectiveApp() {
             composable(Destinations.HOME) {
                 HomeScreen(
                     viewModel = homeViewModel,
-                    onStartInvestigation = { id -> navController.navigate(Destinations.investigation(id)) }
+                    onStartInvestigation = { id -> navController.navigate(Destinations.investigation(id))},
+                    onSearchClick = { selectTab(BottomTab.GALLERY) }
                 )
             }
             composable(Destinations.GALLERY) {
