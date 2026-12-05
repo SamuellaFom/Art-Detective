@@ -5,7 +5,7 @@ import fr.esgi.artdetective.data.network.toDomainOrNull
 import fr.esgi.artdetective.domain.model.Artist
 import fr.esgi.artdetective.domain.model.Artwork
 
-class RemoteArtworkRepository(private val api: ArtInstituteApi): ArtworkRepository {
+class RemoteArtworkRepository(private val api: ArtInstituteApi) : ArtworkRepository {
     override suspend fun getArtworks(
         page: Int,
         query: String,
@@ -30,7 +30,10 @@ class RemoteArtworkRepository(private val api: ArtInstituteApi): ArtworkReposito
     }
 
     override suspend fun getArtist(id: Int): Artist? {
-        TODO("Not yet implemented")
+        val origin = getArtworks()
+            .firstOrNull { it.artistId == id }
+            ?.country
+            ?: "Lieu inconnu"
+        return api.getAgent(id).data.toDomainOrNull(origin)
     }
-
 }
