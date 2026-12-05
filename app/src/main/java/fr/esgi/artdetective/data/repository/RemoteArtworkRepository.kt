@@ -34,6 +34,6 @@ class RemoteArtworkRepository(private val api: ArtInstituteApi) : ArtworkReposit
             .firstOrNull { it.artistId == id }
             ?.country
             ?: "Lieu inconnu"
-        return api.getAgent(id).data.toDomainOrNull(origin)
+        return api.getAgent(id).data?.toDomainOrNull(origin)
     }
 }

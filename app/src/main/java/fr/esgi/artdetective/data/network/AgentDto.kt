@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 import fr.esgi.artdetective.domain.model.Artist
 
 data class AgentResponseDto(
-    val data: AgentDto
+    val data: AgentDto?
 )
 
 data class AgentDto(
@@ -31,5 +31,4 @@ fun AgentDto.toDomainOrNull(origin: String): Artist? {
             ?.takeIf { it.isNotEmpty() }
             ?: "Biographie non disponible.",
     )
-
 }
