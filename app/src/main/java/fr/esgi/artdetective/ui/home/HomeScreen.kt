@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import fr.esgi.artdetective.domain.model.Artwork
+import fr.esgi.artdetective.ui.components.ErrorContent
+import fr.esgi.artdetective.ui.components.LoadingContent
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -45,6 +47,12 @@ fun HomeScreen(
     onSearchClick: () -> Unit
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val error = state.error
+
+    if (state.isLoading) {
+        LoadingContent(modifier = Modifier.fillMaxSize())
+        return
+    }
 
     Column(
         modifier = Modifier
@@ -66,7 +74,15 @@ fun HomeScreen(
             StatCard("${state.progress.streakDays} j", "Série", Modifier.weight(1f))
         }
 
-        DailyInvestigationCard(state.dailyInvestigation, onStartInvestigation)
+        if (error != null) {
+            ErrorContent(
+                message = error,
+                onRetry = viewModel::load,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            DailyInvestigationCard(state.dailyInvestigation, onStartInvestigation)
+        }
     }
 }
 

@@ -16,8 +16,9 @@ import androidx.compose.ui.unit.dp
 fun ErrorContent(
     message: String,
     onRetry: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
@@ -26,6 +27,8 @@ fun ErrorContent(
     ) {
         Text(message)
         Button(onClick = onRetry) { Text("Réessayer") }
-        OutlinedButton(onClick = onBack) { Text("Retour") }
+        if (onBack != null) {
+            OutlinedButton(onClick = onBack) { Text("Retour") }
+        }
     }
 }

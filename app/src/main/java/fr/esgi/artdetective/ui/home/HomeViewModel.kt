@@ -1,5 +1,6 @@
 package fr.esgi.artdetective.ui.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.esgi.artdetective.domain.model.Artwork
@@ -8,6 +9,7 @@ import fr.esgi.artdetective.domain.model.Rank
 import fr.esgi.artdetective.domain.usecase.GetAllArtworksUseCase
 import fr.esgi.artdetective.domain.usecase.GetDailyInvestigationUseCase
 import fr.esgi.artdetective.domain.usecase.ObserveProgressUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,36 +43,45 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow(HomeUiState(isLoading = true))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
-
+    private var loadJob: Job? = null
     init {
         load()
     }
 
-    private fun load() {
-        viewModelScope.launch {
-            val artworks = try {
+    public fun load() {
+        loadJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, error = null) }
+
+        loadJob = viewModelScope.launch {
+            val artworks: List<Artwork>? = try {
                 getAllArtworksUseCase(page = 1, query = "", style = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(error = e.localizedMessage ?: "Impossible de charger les œuvres")
-                }
-                emptyList()
+                Log.e("HomeViewModel", "Chargement des œuvres impossible", e)
+                _uiState.update { it.copy(error = LOAD_ERROR_MESSAGE) }
+                null
             }
 
             observeProgressUseCase().collect { progress ->
                 _uiState.update {
                     it.copy(
                         progress = progress,
-                        dailyInvestigation = getDailyInvestigationUseCase(
-                            artworks,
-                            progress.unlockedArtworkIds
-                        ),
+                        dailyInvestigation = artworks?.let { list ->
+                            getDailyInvestigationUseCase(
+                                list,
+                                progress.unlockedArtworkIds,
+                            )
+                        },
                         isLoading = false
                     )
                 }
             }
         }
+    }
+
+    private companion object {
+        const val LOAD_ERROR_MESSAGE =
+            "Impossible de charger les enquêtes. Vérifie ta connexion et réessaie."
     }
 }
