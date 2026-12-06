@@ -62,7 +62,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatCard("${state.progress.solvedCount}", "Résolues", Modifier.weight(1f))
-            StatCard("${state.successRatePercent} %", "Réussite", Modifier.weight(1f))
+            StatCard("${state.progress.successRate} %", "Réussite", Modifier.weight(1f))
             StatCard("${state.progress.streakDays} j", "Série", Modifier.weight(1f))
         }
 
@@ -117,12 +117,12 @@ private fun RankCard(state: HomeUiState) {
             ) {
                 Column {
                     Text(
-                        text = "Niveau ${state.rank.level}",
+                        text = "Niveau ${state.progress.rank.level}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = state.rank.title,
+                        text = state.progress.rank.title,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface

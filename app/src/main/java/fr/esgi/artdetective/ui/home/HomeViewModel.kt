@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.math.roundToInt
 
 data class HomeUiState(
     val progress: PlayerProgress = PlayerProgress(),
@@ -22,11 +21,9 @@ data class HomeUiState(
     val isLoading: Boolean = false,
     val error: String? = null
 ) {
-    val rank: Rank
-        get() = Rank.fromXp(progress.xp)
 
     val nextRank: Rank?
-        get() = rank.next
+        get() = progress.rank.next
 
     val xpToNextRank: Int?
         get() = nextRank?.let { it.minXp - progress.xp }
@@ -34,9 +31,6 @@ data class HomeUiState(
     val rankProgress: Float
         get() = nextRank?.let { (progress.xp.toFloat() / it.minXp).coerceIn(0f, 1f) } ?: 1f
 
-    val successRatePercent: Int
-        get() = if (progress.attempts == 0) 0
-        else (progress.solvedCount * 100f / progress.attempts).roundToInt()
 }
 
 class HomeViewModel(

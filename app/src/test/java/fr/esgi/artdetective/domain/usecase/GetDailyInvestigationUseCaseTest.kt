@@ -1,8 +1,8 @@
 package fr.esgi.artdetective.domain.usecase
 
 import fr.esgi.artdetective.domain.model.Artwork
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GetDailyInvestigationUseCaseTest {
