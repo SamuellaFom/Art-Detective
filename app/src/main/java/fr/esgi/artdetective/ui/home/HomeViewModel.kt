@@ -1,5 +1,6 @@
 package fr.esgi.artdetective.ui.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.esgi.artdetective.domain.model.Artwork
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
-
 data class HomeUiState(
     val progress: PlayerProgress = PlayerProgress(),
     val dailyInvestigation: Artwork? = null,
@@ -33,7 +33,6 @@ data class HomeUiState(
         get() = nextRank?.let { (progress.xp.toFloat() / it.minXp).coerceIn(0f, 1f) } ?: 1f
 
 }
-
 class HomeViewModel(
     private val getAllArtworksUseCase: GetAllArtworksUseCase,
     private val getDailyInvestigationUseCase: GetDailyInvestigationUseCase,
@@ -46,8 +45,7 @@ class HomeViewModel(
     init {
         load()
     }
-
-    public fun load() {
+   fun load() {
         loadJob?.cancel()
         _uiState.update { it.copy(isLoading = true, error = null) }
 
@@ -77,7 +75,6 @@ class HomeViewModel(
             }
         }
     }
-
     private companion object {
         const val LOAD_ERROR_MESSAGE =
             "Impossible de charger les enquêtes. Vérifie ta connexion et réessaie."
