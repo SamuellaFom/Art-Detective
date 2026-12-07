@@ -1,9 +1,10 @@
-package fr.esgi.artdetective.ui.gallery
+package fr.esgi.artdetective.domain.ui.gallery
 
 import fr.esgi.artdetective.data.repository.FakeArtworkRepository
 import fr.esgi.artdetective.data.repository.InMemoryProgressRepository
 import fr.esgi.artdetective.domain.usecase.GetAllArtworksUseCase
 import fr.esgi.artdetective.domain.usecase.ObserveUnlockedArtworksUseCase
+import fr.esgi.artdetective.ui.gallery.GalleryViewModel
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Ignore
