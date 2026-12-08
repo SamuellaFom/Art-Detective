@@ -3,7 +3,7 @@ package fr.esgi.artdetective.domain.model
 enum class HintType(val label: String) {
     ERA("Époque"),
     STYLE("Style"),
-    COUNTRY("Pays"),
+    COUNTRY("Lieu"),
 }
 
 data class Hint(

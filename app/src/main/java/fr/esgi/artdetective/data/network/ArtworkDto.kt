@@ -25,18 +25,20 @@ fun ArtworkDto.toDomainOrNull(): Artwork? {
     val validId = id ?: return null
     val validTitle = title?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val validArtistId = artistId ?: return null
+    val validArtistName = artistTitle?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val validImageId = imageId ?: return null
 
     return Artwork(
         id = validId,
         title = validTitle,
         artistId = validArtistId,
-        artistName = artistTitle ?: "Artiste inconnu",
+        artistName = validArtistName,
         year = dateDisplay ?: "Date inconnue",
         style = styleTitle ?: "Style inconnu",
-        country = placeOfOrigin ?: "Pays inconnu",
-        imageUrl = imageUrlFor(validImageId)
+        country = placeOfOrigin ?: "Lieu inconnu",
+        imageUrl = imageUrlFor(validImageId),
     )
 }
+
 fun imageUrlFor(imageId: String): String =
     "https://www.artic.edu/iiif/2/$imageId/full/843,/0/default.jpg"
