@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
@@ -29,6 +30,7 @@ fun ArtworkRow(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
+    isSolved: Boolean = false
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -53,6 +55,14 @@ fun ArtworkRow(
                     imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                     contentDescription = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
                     tint = MaterialTheme.colorScheme.tertiary,
+                )
+            }
+            if(isSolved) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = "Enquête résolue",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(12.dp)
                 )
             }
         }

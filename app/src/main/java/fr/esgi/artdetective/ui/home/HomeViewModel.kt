@@ -1,6 +1,5 @@
 package fr.esgi.artdetective.ui.home
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.esgi.artdetective.domain.model.Artwork
@@ -58,7 +57,6 @@ class HomeViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("HomeViewModel", "Chargement des œuvres impossible", e)
                 _uiState.update { it.copy(error = LOAD_ERROR_MESSAGE) }
                 null
             }

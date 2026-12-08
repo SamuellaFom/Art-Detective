@@ -71,7 +71,7 @@ class GalleryViewModel(
                     if (e is CancellationException) throw e
                     it.copy(
                         isLoading = false,
-                        error = "Impossible de charger les œuvres"
+                        error = "Impossible de charger les oeuvres"
                     )
                 }
             }
