@@ -2,7 +2,6 @@ package fr.esgi.artdetective.ui.investigation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -20,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -35,6 +32,8 @@ import fr.esgi.artdetective.ArtDetectiveApplication
 import fr.esgi.artdetective.domain.model.Artwork
 import fr.esgi.artdetective.domain.model.Investigation
 import fr.esgi.artdetective.domain.usecase.SubmitAnswerUseCase
+import fr.esgi.artdetective.ui.components.ErrorContent
+import fr.esgi.artdetective.ui.components.LoadingContent
 import fr.esgi.artdetective.ui.theme.ArtDetectiveTheme
 
 @Composable
@@ -68,28 +67,13 @@ fun InvestigationContent(
 ) {
     val investigation = state.investigation
     when {
-        state.loading -> Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
+        state.loading -> LoadingContent()
 
-        state.error || investigation == null -> Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text("Impossible de charger l'enquête.")
-            Button(onClick = onRetry) {
-                Text("Réessayer")
-            }
-            OutlinedButton(onClick = onBack) {
-                Text("Retour")
-            }
-        }
+        state.error || investigation == null -> ErrorContent(
+            message = "Impossible de charger l'enquête.",
+            onRetry = onRetry,
+            onBack = onBack,
+        )
 
         else -> InvestigationGame(
             state,

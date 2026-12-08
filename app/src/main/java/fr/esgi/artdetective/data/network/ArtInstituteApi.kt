@@ -17,6 +17,12 @@ interface ArtInstituteApi {
         @Query("fields") fields: String = ARTWORK_FIELDS
     ): ArtworksResponseDto
 
+    @GET("agents/{id}")
+    suspend fun getAgent(
+        @Path("id") id: Int,
+        @Query("fields") fields: String = "id,title,birth_date,death_date,description",
+    ): AgentResponseDto
+
     @GET("artworks/{id}")
     suspend fun getArtwork(
         @Path("id") id: Int,

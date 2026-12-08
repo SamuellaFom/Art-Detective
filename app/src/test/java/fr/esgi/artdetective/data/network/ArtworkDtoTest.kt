@@ -40,4 +40,9 @@ class ArtworkDtoTest {
     fun usesFallbackWhenStyleIsMissing() {
         assertEquals("Style inconnu", completeDto.copy(styleTitle = null).toDomainOrNull()?.style)
     }
+
+    @Test
+    fun ignoresArtworkWithoutArtist() {
+        assertNull(completeDto.copy(artistTitle = null).toDomainOrNull())
+    }
 }
