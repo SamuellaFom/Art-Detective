@@ -13,8 +13,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -48,8 +50,8 @@ private fun FavoritesContent(
     state: FavoritesUiState,
     onToggleFavorite: (Int) -> Unit
 ) {
-    var selectedTab = remember { mutableStateOf(0) }
-    val showFavorites = selectedTab.value == 0
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val showFavorites = selectedTab == 0
     val artworks = if (showFavorites) state.favorites else state.solved
     val favoriteIds = state.favorites.map { it.id }.toSet()
 
@@ -64,8 +66,8 @@ private fun FavoritesContent(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TAB_TITLES.forEachIndexed { index, title ->
                 FilterChip(
-                    selected = selectedTab.value == index,
-                    onClick = { selectedTab.value = index },
+                    selected = selectedTab == index,
+                    onClick = { selectedTab = index },
                     label = { Text(title) }
                 )
             }
@@ -74,7 +76,7 @@ private fun FavoritesContent(
         if (artworks.isEmpty()) {
             EmptyList(
                 message = if (showFavorites) {
-                    "Aucun favori pour l'instant.\nLes oeuvres que tu ajoutes en favori apparaîtront ici."
+                    "Aucun favori pour l'instant.\nLes œ uvres que tu ajoutes en favori apparaîtront ici."
                 } else {
                     "Aucune enquête résolue pour l'instant."
                 }

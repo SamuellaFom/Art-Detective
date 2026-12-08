@@ -93,7 +93,7 @@ private fun ArtistDetails(
         Text(artist.shortBio, style = MaterialTheme.typography.bodyLarge)
 
         if (state.artworks.isNotEmpty()) {
-            Text("Ses oeuvres", style = MaterialTheme.typography.titleMedium)
+            Text("Ses œ uvres", style = MaterialTheme.typography.titleMedium)
             state.artworks.forEach { artwork ->
                 ArtworkRow(
                     artwork = artwork,

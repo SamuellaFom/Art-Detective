@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 data class FavoritesUiState(
     val favorites: List<Artwork> = emptyList(),
@@ -43,16 +44,17 @@ class FavoritesViewModel(
                     .map { it.favoriteArtworkIds to it.unlockedArtworkIds }
                     .distinctUntilChanged()
                     .collect { (favoriteIds, solvedIds) ->
-                        val solved = solvedIds.mapNotNull { getArtworkUseCase(it) }
-
+                        val artworks = (favoriteIds + solvedIds).mapNotNull { getArtworkUseCase(it) }
                         _uiState.update {
                             it.copy(
-                                solved = solved,
-                                favorites = solved.filter { artwork -> artwork.id in favoriteIds },
-                                isLoading = false
+                                favorites = artworks.filter { a -> a.id in favoriteIds },
+                                solved = artworks.filter { a -> a.id in solvedIds },
+                                isLoading = false,
                             )
                         }
                     }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(isLoading = false,

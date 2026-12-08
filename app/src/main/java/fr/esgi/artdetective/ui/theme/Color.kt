@@ -22,4 +22,4 @@ val TextOnAccent = Color(0xFF0F172A)        // Texte sombre à mettre sur les bo
 // --- Couleurs de feedback (Jeu & Enquêtes) ---
 val SuccessGreen = Color(0xFF10B981)        // Bonne réponse au QCM, œuvre débloquée
 val ErrorRed = Color(0xFFEF4444)            // Mauvaise réponse, cœur favori actif
-val LockedOverlay = Color(0xCC0F172A)       // Voile semi-transparent sur les oeuvres non débloquées
+val LockedOverlay = Color(0xCC0F172A)       // Voile semi-transparent sur les œ uvres non débloquées
