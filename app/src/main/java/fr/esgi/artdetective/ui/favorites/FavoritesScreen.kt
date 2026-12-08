@@ -43,7 +43,7 @@ fun FavoritesScreen(viewModel: FavoritesViewModel) {
     }
 }
 
-private val TAB_TITLES = listOf("Oeuvres", "Enquêtes", )
+private val TAB_TITLES = listOf("Œuvres", "Enquêtes", )
 
 @Composable
 private fun FavoritesContent(
@@ -76,7 +76,7 @@ private fun FavoritesContent(
         if (artworks.isEmpty()) {
             EmptyList(
                 message = if (showFavorites) {
-                    "Aucun favori pour l'instant.\nLes œ uvres que tu ajoutes en favori apparaîtront ici."
+                    "Aucun favori pour l'instant.\nLes œuvres que tu ajoutes en favori apparaîtront ici."
                 } else {
                     "Aucune enquête résolue pour l'instant."
                 }
