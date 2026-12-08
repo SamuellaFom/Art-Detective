@@ -51,7 +51,6 @@ fun ArtDetectiveApp() {
         factory = remember(container) { FavoritesViewModelFactory(container) }
     )
 
-
     val selectTab: (BottomTab) -> Unit = { tab ->
         navController.navigate(tab.route) {
             popUpTo(Destinations.HOME) { saveState = true }
