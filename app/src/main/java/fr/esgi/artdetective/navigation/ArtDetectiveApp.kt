@@ -20,6 +20,8 @@ import androidx.navigation.navArgument
 import fr.esgi.artdetective.ArtDetectiveApplication
 import fr.esgi.artdetective.ui.artist.ArtistScreen
 import fr.esgi.artdetective.ui.favorites.FavoritesScreen
+import fr.esgi.artdetective.ui.favorites.FavoritesViewModel
+import fr.esgi.artdetective.ui.favorites.FavoritesViewModelFactory
 import fr.esgi.artdetective.ui.gallery.GalleryScreen
 import fr.esgi.artdetective.ui.gallery.GalleryViewModel
 import fr.esgi.artdetective.ui.gallery.GalleryViewModelFactory
@@ -43,6 +45,10 @@ fun ArtDetectiveApp() {
 
     val homeViewModel: HomeViewModel = viewModel(
         factory = remember(container) { HomeViewModelFactory(container) }
+    )
+
+    val favoritesViewModel: FavoritesViewModel = viewModel(
+        factory = remember(container) { FavoritesViewModelFactory(container) }
     )
 
     val selectTab: (BottomTab) -> Unit = { tab ->
@@ -84,7 +90,7 @@ fun ArtDetectiveApp() {
             composable(Destinations.GALLERY) {
                 GalleryScreen(galleryViewModel, onOpenInvestigation = { id -> navController.navigate(Destinations.investigation(id)) })
             }
-            composable(Destinations.FAVORITES) { FavoritesScreen() }
+            composable(Destinations.FAVORITES) { FavoritesScreen(favoritesViewModel) }
             composable(
                 route = Destinations.INVESTIGATION,
                 arguments = listOf(navArgument("artworkId") { type = NavType.IntType }),

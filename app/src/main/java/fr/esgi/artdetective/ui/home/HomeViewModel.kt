@@ -1,6 +1,5 @@
 package fr.esgi.artdetective.ui.home
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.esgi.artdetective.domain.model.Artwork
