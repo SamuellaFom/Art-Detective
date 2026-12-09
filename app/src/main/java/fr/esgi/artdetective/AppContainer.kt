@@ -14,11 +14,13 @@ import kotlinx.coroutines.SupervisorJob
 
 class AppContainer(context: Context) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     private val database = Room.databaseBuilder(
         context,
         ArtDetectiveDatabase::class.java,
         "art_detective.db",
     ).fallbackToDestructiveMigration(dropAllTables = true).build()
+
     val artworkRepository: ArtworkRepository = RemoteArtworkRepository(ArtInstituteClient.create())
     val progressRepository: ProgressRepository =
         RoomProgressRepository(database.progressDao(), applicationScope)
