@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface ProgressRepository {
     val progress: StateFlow<PlayerProgress>
-    fun recordAnswer(artworkId: Int, correct: Boolean, xpEarned: Int)
-    fun toggleFavorite(artworkId: Int)
+    suspend fun recordAnswer(artworkId: Int, correct: Boolean, xpEarned: Int)
+    suspend fun toggleFavorite(artworkId: Int)
 }

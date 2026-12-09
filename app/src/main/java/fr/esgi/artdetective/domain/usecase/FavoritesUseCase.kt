@@ -9,5 +9,5 @@ class GetArtworkUseCase(private val artworkRepository: ArtworkRepository) {
 }
 
 class ToggleFavoriteUseCase(private val progressRepository: ProgressRepository) {
-    operator fun invoke(artworkId: Int) = progressRepository.toggleFavorite(artworkId)
+    suspend operator fun invoke(artworkId: Int) = progressRepository.toggleFavorite(artworkId)
 }

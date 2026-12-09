@@ -13,7 +13,7 @@ class InMemoryProgressRepository(
     private val _progress = MutableStateFlow(initial)
     override val progress: StateFlow<PlayerProgress> = _progress.asStateFlow()
 
-    override fun recordAnswer(artworkId: Int, correct: Boolean, xpEarned: Int) {
+    override suspend fun recordAnswer(artworkId: Int, correct: Boolean, xpEarned: Int) {
         _progress.update { current ->
             if (correct) {
                 current.copy(
@@ -28,7 +28,7 @@ class InMemoryProgressRepository(
         }
     }
 
-    override fun toggleFavorite(artworkId: Int) {
+    override suspend fun toggleFavorite(artworkId: Int) {
         _progress.update { current ->
             val favorites = if (artworkId in current.favoriteArtworkIds) {
                 current.favoriteArtworkIds - artworkId
