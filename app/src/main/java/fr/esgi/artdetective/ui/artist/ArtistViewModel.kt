@@ -45,7 +45,12 @@ class ArtistViewModel(
                 val artist = artworkRepository.getArtist(artistId)
                 val artworks = artworkRepository.getArtworks().filter { it.artistId == artistId }
                 _uiState.update {
-                    it.copy(loading = false, artist = artist, artworks = artworks, error = artist == null)
+                    it.copy(
+                        loading = false,
+                        artist = artist,
+                        artworks = artworks,
+                        error = artist == null
+                    )
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -55,6 +60,8 @@ class ArtistViewModel(
     }
 
     fun toggleFavorite(artworkId: Int) {
-        progressRepository.toggleFavorite(artworkId)
+        viewModelScope.launch {
+            progressRepository.toggleFavorite(artworkId)
+        }
     }
 }
