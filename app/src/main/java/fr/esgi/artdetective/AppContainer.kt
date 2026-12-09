@@ -14,7 +14,6 @@ import kotlinx.coroutines.SupervisorJob
 
 class AppContainer(context: Context) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
     private val database = Room.databaseBuilder(
         context,
         ArtDetectiveDatabase::class.java,
