@@ -10,6 +10,7 @@ data class PlayerStatsEntity(
     val solvedCount: Int = 0,
     val attempts: Int = 0,
     val streakDays: Int = 0,
+    val lastPlayedDay: Long? = null,
 ) {
     companion object {
         const val SINGLE_ROW_ID = 0
