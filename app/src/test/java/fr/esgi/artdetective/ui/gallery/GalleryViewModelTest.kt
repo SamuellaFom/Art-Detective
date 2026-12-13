@@ -1,18 +1,20 @@
-package fr.esgi.artdetective.domain.ui.gallery
+package fr.esgi.artdetective.ui.gallery
 
+import fr.esgi.artdetective.MainDispatcherRule
 import fr.esgi.artdetective.data.repository.FakeArtworkRepository
 import fr.esgi.artdetective.data.repository.InMemoryProgressRepository
 import fr.esgi.artdetective.domain.usecase.GetAllArtworksUseCase
 import fr.esgi.artdetective.domain.usecase.ObserveUnlockedArtworksUseCase
-import fr.esgi.artdetective.ui.gallery.GalleryViewModel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
+import org.junit.Rule
 import org.junit.Test
 
-@Ignore("To-do: test the ViewModel with a fake main thread")
 class GalleryViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
     private fun createViewModel(
         progressRepository: InMemoryProgressRepository = InMemoryProgressRepository()
     ) = GalleryViewModel(
