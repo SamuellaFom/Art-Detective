@@ -51,6 +51,21 @@ class InvestigationUseCasesTest {
     }
 
     @Test
+    fun replayingSolvedArtworkGivesNoXp() = runBlocking {
+        val progress = InMemoryProgressRepository()
+        val submit = SubmitAnswerUseCase(progress)
+        val investigation = startInvestigation(seuratArtworkId)!!
+
+        submit(investigation, "Georges Seurat")
+        val replay = submit(investigation, "Georges Seurat")
+
+        assertTrue(replay.correct)
+        assertEquals(0, replay.xpEarned)
+        assertEquals(120, progress.progress.value.xp)
+        assertEquals(1, progress.progress.value.solvedCount)
+    }
+
+    @Test
     fun wrongAnswerGivesNoXp() = runBlocking {
         val progress = InMemoryProgressRepository()
         val result =

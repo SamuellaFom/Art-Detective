@@ -19,7 +19,8 @@ data class InvestigationUiState(
     val error: Boolean = false,
     val investigation: Investigation? = null,
     val selectedAnswer: String? = null,
-    val answerResult: AnswerResult? = null
+    val answerResult: AnswerResult? = null,
+    val isSubmitting: Boolean = false
 )
 
 class InvestigationViewModel(
@@ -36,6 +37,7 @@ class InvestigationViewModel(
     }
 
     fun load() {
+        _uiState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
             _uiState.update { it.copy(loading = true, error = false) }
             try {
@@ -71,9 +73,9 @@ class InvestigationViewModel(
         val state = _uiState.value
         val investigation = state.investigation ?: return
         val answer = state.selectedAnswer ?: return
-        if (state.answerResult != null) return
+        if (state.answerResult != null || state.isSubmitting) return
         viewModelScope.launch {
-            _uiState.update { it.copy(answerResult = submitAnswerUseCase(investigation, answer)) }
+            _uiState.update { it.copy(answerResult = submitAnswerUseCase(investigation, answer), isSubmitting = false) }
         }
     }
 }
