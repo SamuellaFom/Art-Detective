@@ -33,7 +33,7 @@ class RevealHintUseCase {
 }
 
 class SubmitAnswerUseCase(private val progressRepository: ProgressRepository) {
-    operator fun invoke(investigation: Investigation, answer: String): AnswerResult {
+    suspend operator fun invoke(investigation: Investigation, answer: String): AnswerResult {
         val correct = answer == investigation.artwork.artistName
         val xp = if (correct) maxOf(BASE_XP - HINT_COST * investigation.revealedHints, 0) else 0
 

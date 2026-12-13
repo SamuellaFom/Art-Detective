@@ -1,12 +1,13 @@
 package fr.esgi.artdetective.data.repository
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 class InMemoryProgressRepositoryTest {
 
     @Test
-    fun validateCorrectAnswerAndUnlockArtwork() {
+    fun validateCorrectAnswerAndUnlockArtwork() = runBlocking {
         val repository = InMemoryProgressRepository()
         repository.recordAnswer(artworkId = 42, correct = true, xpEarned = 80)
 
@@ -17,7 +18,7 @@ class InMemoryProgressRepositoryTest {
     }
 
     @Test
-    fun countIncorrectAnswerAsAttempt() {
+    fun countIncorrectAnswerAsAttempt() = runBlocking {
         val repository = InMemoryProgressRepository()
         repository.recordAnswer(artworkId = 42, correct = false, xpEarned = 80)
 
@@ -28,7 +29,7 @@ class InMemoryProgressRepositoryTest {
     }
 
     @Test
-    fun toggleFavoriteOnDoubleClick() {
+    fun toggleFavoriteOnDoubleClick() = runBlocking {
         val repository = InMemoryProgressRepository()
         repository.toggleFavorite(42)
         repository.toggleFavorite(42)

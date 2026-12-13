@@ -64,7 +64,9 @@ class FavoritesViewModel(
     }
 
     fun onToggleFavorite(artworkId: Int) {
-        toggleFavoriteUseCase(artworkId)
+        viewModelScope.launch {
+            toggleFavoriteUseCase(artworkId)
+        }
     }
 
 }

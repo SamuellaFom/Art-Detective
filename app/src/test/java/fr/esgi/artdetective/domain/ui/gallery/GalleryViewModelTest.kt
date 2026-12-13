@@ -5,6 +5,7 @@ import fr.esgi.artdetective.data.repository.InMemoryProgressRepository
 import fr.esgi.artdetective.domain.usecase.GetAllArtworksUseCase
 import fr.esgi.artdetective.domain.usecase.ObserveUnlockedArtworksUseCase
 import fr.esgi.artdetective.ui.gallery.GalleryViewModel
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Ignore
@@ -20,7 +21,7 @@ class GalleryViewModelTest {
     )
 
     @Test
-    fun searchFindsUnlockedArtworkByTitle() {
+    fun searchFindsUnlockedArtworkByTitle() = runBlocking {
         val progressRepository = InMemoryProgressRepository()
         val viewModel = createViewModel(progressRepository)
         val artwork = viewModel.uiState.value.artworks.first()
@@ -33,7 +34,7 @@ class GalleryViewModelTest {
     }
 
     @Test
-    fun searchFindsUnlockedArtworkByArtist() {
+    fun searchFindsUnlockedArtworkByArtist() = runBlocking {
         val progressRepository = InMemoryProgressRepository()
         val viewModel = createViewModel(progressRepository)
         val artwork = viewModel.uiState.value.artworks.first()

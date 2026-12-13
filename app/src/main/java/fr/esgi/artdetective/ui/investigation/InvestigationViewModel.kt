@@ -72,6 +72,8 @@ class InvestigationViewModel(
         val investigation = state.investigation ?: return
         val answer = state.selectedAnswer ?: return
         if (state.answerResult != null) return
-        _uiState.update { it.copy(answerResult = submitAnswerUseCase(investigation, answer)) }
+        viewModelScope.launch {
+            _uiState.update { it.copy(answerResult = submitAnswerUseCase(investigation, answer)) }
+        }
     }
 }
