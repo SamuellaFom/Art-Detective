@@ -44,7 +44,7 @@ class FavoritesViewModel(
                     .map { it.favoriteArtworkIds to it.unlockedArtworkIds }
                     .distinctUntilChanged()
                     .collect { (favoriteIds, solvedIds) ->
-                        val artworks = getArtworksByIdsUseCase((favoriteIds + solvedIds))
+                        val artworks = getArtworksByIdsUseCase(favoriteIds + solvedIds)
                         _uiState.update {
                             it.copy(
                                 favorites = artworks.filter { a -> a.id in favoriteIds },
