@@ -14,7 +14,14 @@ interface ArtInstituteApi {
         @Query("query[bool][must][][term][is_public_domain]") isPublicDomain: Boolean = true,
         @Query("query[bool][must][][term][artwork_type_title.keyword]") type: String = "Painting",
         @Query("query[bool][must][][exists][field]") requiredField: String = "image_id",
-        @Query("fields") fields: String = ARTWORK_FIELDS
+        @Query("fields") fields: String = ARTWORK_FIELDS,
+    ): ArtworksResponseDto
+
+    @GET("artworks")
+    suspend fun getArtworksByIds(
+        @Query("ids") ids: String,
+        @Query("limit") limit: Int,
+        @Query("fields") fields: String = ARTWORK_FIELDS,
     ): ArtworksResponseDto
 
     @GET("agents/{id}")

@@ -181,6 +181,9 @@ class FakeArtworkRepository : ArtworkRepository {
             matchesQuery && matchesStyle
         }
 
+    override suspend fun getArtworks(ids: List<Int>): List<Artwork> =
+        artworks.filter { it.id in ids }
+
     override suspend fun getArtwork(id: Int): Artwork? = artworks.firstOrNull { it.id == id }
 
     override suspend fun getArtist(id: Int): Artist? = artists.firstOrNull { it.id == id }

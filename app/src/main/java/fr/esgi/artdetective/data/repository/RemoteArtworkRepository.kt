@@ -25,6 +25,16 @@ class RemoteArtworkRepository(private val api: ArtInstituteApi) : ArtworkReposit
         return response.data?.mapNotNull { it.toDomainOrNull() } ?: emptyList()
     }
 
+    override suspend fun getArtworks(ids: List<Int>): List<Artwork> {
+        if (ids.isEmpty()) return emptyList()
+
+        val response = api.getArtworksByIds(
+            ids = ids.joinToString(","),
+            limit = ids.size
+        )
+        return response.data?.mapNotNull { it.toDomainOrNull() } ?: emptyList()
+    }
+
     override suspend fun getArtwork(id: Int): Artwork? {
         return api.getArtwork(id).data?.toDomainOrNull()
     }
