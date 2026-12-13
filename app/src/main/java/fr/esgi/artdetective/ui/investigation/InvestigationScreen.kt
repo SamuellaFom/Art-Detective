@@ -145,7 +145,7 @@ private fun InvestigationGame(
         when {
             result == null -> Button(
                 onClick = onSubmit,
-                enabled = state.selectedAnswer != null,
+                enabled = state.selectedAnswer != null && !state.isSubmitting,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Valider ma réponse") }
 
