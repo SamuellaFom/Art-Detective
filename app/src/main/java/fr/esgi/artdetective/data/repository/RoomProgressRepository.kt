@@ -5,11 +5,13 @@ import fr.esgi.artdetective.data.local.PlayerStatsEntity
 import fr.esgi.artdetective.data.local.ProgressDao
 import fr.esgi.artdetective.data.local.UnlockedArtworkEntity
 import fr.esgi.artdetective.domain.model.PlayerProgress
+import fr.esgi.artdetective.domain.model.nextStreak
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
 
 class RoomProgressRepository(
     private val dao: ProgressDao,
@@ -33,11 +35,14 @@ class RoomProgressRepository(
 
     override suspend fun recordAnswer(artworkId: Int, correct: Boolean, xpEarned: Int) {
         val current = dao.getStats() ?: PlayerStatsEntity()
+        val today = LocalDate.now().toEpochDay()
         dao.upsertStats(
             current.copy(
                 attempts = current.attempts + 1,
                 xp = if (correct) current.xp + xpEarned else current.xp,
                 solvedCount = if (correct) current.solvedCount + 1 else current.solvedCount,
+                streakDays = nextStreak(current.streakDays, current.lastPlayedDay, today),
+                lastPlayedDay = today
             )
         )
         if (correct) dao.unlock(UnlockedArtworkEntity(artworkId))
