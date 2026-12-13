@@ -48,7 +48,7 @@ class RoomProgressRepositoryTest {
     fun correctAnswerSavesXpUnlocksArtworkAndStartsStreak() = runBlocking {
         repository.recordAnswer(artworkId = 1, correct = true, xpEarned = 120)
 
-        val progress = awaitProgress { it.xp == 120 }
+        val progress = awaitProgress { it.xp == 120 && 1 in it.unlockedArtworkIds }
 
         assertEquals(1, progress.solvedCount)
         assertEquals(1, progress.streakDays)
@@ -82,7 +82,7 @@ class RoomProgressRepositoryTest {
         repository.recordAnswer(artworkId = 2, correct = false, xpEarned = 0)
         repository.recordAnswer(artworkId = 3, correct = true, xpEarned = 80)
 
-        val progress = awaitProgress { it.attempts == 3 }
+        val progress = awaitProgress { it.attempts == 3 && 3 in it.unlockedArtworkIds }
 
         assertEquals(200, progress.xp)
         assertEquals(2, progress.solvedCount)
