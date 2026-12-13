@@ -97,7 +97,11 @@ fun ArtDetectiveApp() {
             ) { entry ->
                 InvestigationScreen(
                     artworkId = entry.arguments?.getInt("artworkId") ?: 0,
-                    onSolved = { artistId -> navController.navigate(Destinations.artist(artistId)) },
+                    onSolved = { artistId ->
+                        navController.navigate(Destinations.artist(artistId)) {
+                            popUpTo(Destinations.INVESTIGATION) { inclusive = true }
+                        }
+                    },
                     onBack = { navController.popBackStack() },
                 )
             }

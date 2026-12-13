@@ -3,7 +3,7 @@ package fr.esgi.artdetective.ui.favorites
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.esgi.artdetective.domain.model.Artwork
-import fr.esgi.artdetective.domain.usecase.GetArtworkUseCase
+import fr.esgi.artdetective.domain.usecase.GetArtworksByIdsUseCase
 import fr.esgi.artdetective.domain.usecase.ObserveProgressUseCase
 import fr.esgi.artdetective.domain.usecase.ToggleFavoriteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +23,7 @@ data class FavoritesUiState(
 )
 
 class FavoritesViewModel(
-    private val getArtworkUseCase: GetArtworkUseCase,
+    private val getArtworksByIdsUseCase: GetArtworksByIdsUseCase,
     private val observeProgressUseCase: ObserveProgressUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase
 ) : ViewModel() {
@@ -44,7 +44,7 @@ class FavoritesViewModel(
                     .map { it.favoriteArtworkIds to it.unlockedArtworkIds }
                     .distinctUntilChanged()
                     .collect { (favoriteIds, solvedIds) ->
-                        val artworks = (favoriteIds + solvedIds).mapNotNull { getArtworkUseCase(it) }
+                        val artworks = getArtworksByIdsUseCase(favoriteIds + solvedIds)
                         _uiState.update {
                             it.copy(
                                 favorites = artworks.filter { a -> a.id in favoriteIds },
