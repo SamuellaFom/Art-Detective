@@ -37,7 +37,6 @@ class InvestigationViewModel(
     }
 
     fun load() {
-        _uiState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
             _uiState.update { it.copy(loading = true, error = false) }
             try {
@@ -74,6 +73,8 @@ class InvestigationViewModel(
         val investigation = state.investigation ?: return
         val answer = state.selectedAnswer ?: return
         if (state.answerResult != null || state.isSubmitting) return
+
+        _uiState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
             _uiState.update { it.copy(answerResult = submitAnswerUseCase(investigation, answer), isSubmitting = false) }
         }
