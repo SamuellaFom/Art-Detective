@@ -5,6 +5,7 @@ import androidx.room.Room
 import fr.esgi.artdetective.data.local.ArtDetectiveDatabase
 import fr.esgi.artdetective.data.network.ArtInstituteClient
 import fr.esgi.artdetective.data.repository.ArtworkRepository
+import fr.esgi.artdetective.data.repository.CachedArtworkRepository
 import fr.esgi.artdetective.data.repository.ProgressRepository
 import fr.esgi.artdetective.data.repository.RemoteArtworkRepository
 import fr.esgi.artdetective.data.repository.RoomProgressRepository
@@ -21,7 +22,10 @@ class AppContainer(context: Context) {
         "art_detective.db",
     ).fallbackToDestructiveMigration(dropAllTables = true).build()
 
-    val artworkRepository: ArtworkRepository = RemoteArtworkRepository(ArtInstituteClient.create())
+    val artworkRepository: ArtworkRepository = CachedArtworkRepository(
+        RemoteArtworkRepository(ArtInstituteClient.create()),
+        database.artworkDao(),
+    )
     val progressRepository: ProgressRepository =
         RoomProgressRepository(database.progressDao(), applicationScope)
 }
