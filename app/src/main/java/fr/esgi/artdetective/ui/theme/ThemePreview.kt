@@ -1,5 +1,6 @@
 package fr.esgi.artdetective.ui.theme
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-@Preview
+@Preview(name = "Clair")
+@Preview(name = "Sombre", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ThemePreview() {
     ArtDetectiveTheme {
