@@ -47,7 +47,7 @@ class FavoritesViewModel(
                         val artworks = getArtworksByIdsUseCase(favoriteIds + solvedIds)
                         _uiState.update {
                             it.copy(
-                                favorites = artworks.filter { a -> a.id in favoriteIds },
+                                favorites = artworks.filter { a -> a.id in favoriteIds && a.id in solvedIds },
                                 solved = artworks.filter { a -> a.id in solvedIds },
                                 isLoading = false,
                             )
