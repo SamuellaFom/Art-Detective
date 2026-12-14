@@ -2,6 +2,8 @@ package fr.esgi.artdetective.ui.artist
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import fr.esgi.artdetective.data.repository.FakeArtworkRepository
@@ -45,5 +47,27 @@ class ArtistContentTest {
         show(ArtistUiState(loading = false, error = true))
 
         composeRule.onNodeWithText("Impossible de charger l'artiste.").assertIsDisplayed()
+    }
+
+    @Test
+    fun unsolvedArtworkHidesItsTitle() {
+        val artwork = seuratArtworks.first()
+        show(ArtistUiState(loading = false, artist = seurat, artworks = seuratArtworks))
+
+        composeRule.onNodeWithText(artwork.title).assertDoesNotExist()
+        composeRule.onAllNodesWithText("Œuvre à découvrir").onFirst().performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun solvedArtworkShowsItsTitle() {
+        val artwork = seuratArtworks.first()
+        show(
+            ArtistUiState(
+                loading = false, artist = seurat, artworks = seuratArtworks,
+                unlockedIds = setOf(artwork.id),
+            )
+        )
+
+        composeRule.onNodeWithText(artwork.title).performScrollTo().assertIsDisplayed()
     }
 }
