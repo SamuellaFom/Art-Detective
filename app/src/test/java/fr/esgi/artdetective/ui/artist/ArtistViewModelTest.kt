@@ -3,6 +3,7 @@ package fr.esgi.artdetective.ui.artist
 import fr.esgi.artdetective.MainDispatcherRule
 import fr.esgi.artdetective.data.repository.FakeArtworkRepository
 import fr.esgi.artdetective.data.repository.InMemoryProgressRepository
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -43,5 +44,14 @@ class ArtistViewModelTest {
         viewModel.toggleFavorite(27992)
 
         assertTrue(27992 in viewModel.uiState.value.favoriteIds)
+    }
+
+    @Test
+    fun solvedArtworksAreUnlocked() = runBlocking {
+        val viewModel = createViewModel()
+
+        progress.recordAnswer(artworkId = 27992, correct = true, xpEarned = 120)
+
+        assertTrue(27992 in viewModel.uiState.value.unlockedIds)
     }
 }
