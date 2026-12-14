@@ -47,6 +47,21 @@ fun HomeScreen(
     onSearchClick: () -> Unit
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    HomeContent(
+        state = state,
+        onRetry = viewModel::load,
+        onStartInvestigation = onStartInvestigation,
+        onSearchClick = onSearchClick
+    )
+}
+
+@Composable
+internal fun HomeContent(
+    state: HomeUiState,
+    onRetry: () -> Unit,
+    onStartInvestigation: (Int) -> Unit,
+    onSearchClick: () -> Unit
+) {
     val error = state.error
 
     if (state.isLoading) {
@@ -77,7 +92,7 @@ fun HomeScreen(
         if (error != null) {
             ErrorContent(
                 message = error,
-                onRetry = viewModel::load,
+                onRetry = onRetry,
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
