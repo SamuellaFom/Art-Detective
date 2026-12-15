@@ -23,6 +23,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun GalleryScreen(viewModel: GalleryViewModel, onOpenInvestigation: (Int) -> Unit) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    GalleryContent(
+        state = state,
+        onSearchQueryChange = viewModel::onSearchQueryChange,
+        onStyleSelected = viewModel::onStyleSelected,
+        onOpenInvestigation = onOpenInvestigation
+    )
+}
+
+@Composable
+internal fun GalleryContent(
+    state: ArtworkUiState,
+    onSearchQueryChange: (String) -> Unit,
+    onStyleSelected: (String?) -> Unit,
+    onOpenInvestigation: (Int) -> Unit
+){
     val visibleArtworks = state.visibleArtworks
 
     Column(
@@ -33,7 +48,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, onOpenInvestigation: (Int) -> Uni
     ) {
         OutlinedTextField(
             value = state.searchQuery,
-            onValueChange = viewModel::onSearchQueryChange,
+            onValueChange = onSearchQueryChange,
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("Œuvre, artiste…") },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -45,7 +60,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, onOpenInvestigation: (Int) -> Uni
             item {
                 FilterChip(
                     selected = state.selectedStyle == null,
-                    onClick = { viewModel.onStyleSelected(null) },
+                    onClick = { onStyleSelected(null) },
                     label = { Text("Tous") }
                 )
             }
@@ -53,7 +68,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, onOpenInvestigation: (Int) -> Uni
             items(state.styles) { style ->
                 FilterChip(
                     selected = state.selectedStyle == style,
-                    onClick = { viewModel.onStyleSelected(style) },
+                    onClick = { onStyleSelected(style) },
                     label = { Text(style) }
                 )
             }

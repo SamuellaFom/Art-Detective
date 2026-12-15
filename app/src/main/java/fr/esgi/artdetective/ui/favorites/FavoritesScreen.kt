@@ -30,23 +30,36 @@ import fr.esgi.artdetective.ui.components.LoadingContent
 @Composable
 fun FavoritesScreen(viewModel: FavoritesViewModel) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    FavoritesContent(
+        state = state,
+        onToggleFavorite = viewModel::onToggleFavorite,
+        onRetry = viewModel::load
+    )
+}
+
+private val TAB_TITLES = listOf("Œuvres", "Enquêtes")
+
+@Composable
+internal fun FavoritesContent(
+    state: FavoritesUiState,
+    onToggleFavorite: (Int) -> Unit,
+    onRetry: () -> Unit
+) {
     val error = state.error
 
     when {
         state.isLoading -> LoadingContent(modifier = Modifier.fillMaxSize())
         error != null -> ErrorContent(
             message = error,
-            onRetry = viewModel::load,
+            onRetry = onRetry,
             modifier = Modifier.fillMaxSize()
         )
-        else -> FavoritesContent(state, viewModel::onToggleFavorite)
+        else -> FavoritesTabs(state, onToggleFavorite)
     }
 }
 
-private val TAB_TITLES = listOf("Œuvres", "Enquêtes", )
-
 @Composable
-private fun FavoritesContent(
+private fun FavoritesTabs(
     state: FavoritesUiState,
     onToggleFavorite: (Int) -> Unit
 ) {

@@ -18,7 +18,8 @@ data class ArtistUiState(
     val error: Boolean = false,
     val artist: Artist? = null,
     val artworks: List<Artwork> = emptyList(),
-    val favoriteIds: Set<Int> = emptySet()
+    val favoriteIds: Set<Int> = emptySet(),
+    val unlockedIds: Set<Int> = emptySet(),
 )
 
 class ArtistViewModel(
@@ -33,7 +34,12 @@ class ArtistViewModel(
         load()
         viewModelScope.launch {
             progressRepository.progress.collect { progress ->
-                _uiState.update { it.copy(favoriteIds = progress.favoriteArtworkIds) }
+                _uiState.update {
+                    it.copy(
+                        favoriteIds = progress.favoriteArtworkIds,
+                        unlockedIds = progress.unlockedArtworkIds,
+                    )
+                }
             }
         }
     }
