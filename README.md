@@ -10,9 +10,9 @@ Projet du module **Jetpack Compose Android** (ESGI, 2026-2027) réalisé par Sam
 |---|---|---|---|---|
 | <img src="docs/screenshots/home.png" width="160"> | <img src="docs/screenshots/gallery.png" width="160"> | <img src="docs/screenshots/investigation.png" width="160"> | <img src="docs/screenshots/artist.png" width="160"> | <img src="docs/screenshots/favorites.png" width="160"> |
 
-- **Accueil** : niveau du joueur (rang, XP, barre de progression), statistiques (enquêtes résolues, taux de réussite, série de jours) et **enquête du jour** : la première œuvre pas encore résolue, avec une image floutée. Quand toutes les enquêtes sont résolues, un message le dit à la place.
+- **Accueil** : niveau du joueur (rang, XP, barre de progression), statistiques (enquêtes résolues, taux de réussite, série de jours — la série augmente si on joue deux jours de suite et repart à 1 après un jour sans jouer) et **enquête du jour** : la première œuvre pas encore résolue, avec une image floutée. Quand toutes les enquêtes sont résolues, un message le dit à la place.
 - **Galerie** : grille des œuvres avec recherche (titre ou artiste) et filtres par style. Les œuvres dont l'enquête n'est pas résolue sont verrouillées : ni image, ni titre, ni artiste ne sont montrés. Un clic ouvre quand même l'enquête.
-- **Enquête** : le tableau est flouté. Le joueur révèle des indices (époque, style, pays) et choisit le peintre parmi 4 propositions. Une bonne réponse débloque l'œuvre et rapporte de l'XP. Une mauvaise réponse compte comme un essai, sans XP ni déblocage.
+- **Enquête** : le tableau est flouté. Le joueur révèle des indices (époque, style, pays) et choisit le peintre parmi 4 propositions. Une bonne réponse débloque l'œuvre et rapporte de l'XP (rejouer une enquête déjà résolue ne rapporte pas d'XP). Une mauvaise réponse compte comme un essai, sans XP ni déblocage.
 - **Fiche artiste** : s'ouvre après une enquête résolue. Elle affiche une œuvre de l'artiste, son nom, ses années et son origine, une courte biographie et la liste de ses œuvres, avec un cœur pour les ajouter aux favoris.
 - **Favoris** : deux onglets, « Œuvres » (favoris dont l'enquête est résolue, avec un cœur pour les retirer) et « Enquêtes » (toutes les œuvres déjà résolues).
 
@@ -63,11 +63,11 @@ data (Retrofit, Room, implémentations des repositories)
 
 ### Room
 
-La base `ArtDetectiveDatabase` (version 1) enregistre la progression du joueur :
+La base `ArtDetectiveDatabase` (version 2) enregistre la progression du joueur :
 
 | Table | Contenu |
 |---|---|
-| `player_stats` | une seule ligne : XP, enquêtes résolues, essais, série de jours |
+| `player_stats` | une seule ligne : XP, enquêtes résolues, essais, série de jours|
 | `unlocked_artworks` | les ids des œuvres dont l'enquête est résolue |
 | `favorite_artworks` | les ids des œuvres en favori |
 
@@ -96,7 +96,7 @@ L'application demande **Android 9 (API 28) minimum** et une connexion Internet p
 ./gradlew test            # lance les tests unitaires
 ```
 
-Les tests unitaires couvrent les use cases, les états des écrans et les ViewModels (avec un faux thread principal, `MainDispatcherRule`). <!-- À COMPLÉTER s'il existe des tests instrumentés (par exemple pour Room) : ./gradlew connectedAndroidTest, avec un appareil ou un émulateur connecté -->
+Les tests unitaires couvrent les use cases, les états des écrans et les ViewModels (avec un faux thread principal, `MainDispatcherRule`).
 
 ## Organisation du code
 
@@ -113,9 +113,8 @@ fr.esgi.artdetective
 ## Limites connues
 
 - **Enquête du jour** : c'est la première œuvre pas encore résolue, sans limite quotidienne. Dès qu'une enquête est résolue, la suivante prend sa place. Le choix ne dépend pas de la date.
-- **Migration Room destructive** : la base est en version 1 et aucune migration n'est écrite. Si le schéma change, Room recrée la base et **la progression du joueur est perdue** (XP, enquêtes résolues, favoris).
-- **Série de jours** : elle est enregistrée mais jamais mise à jour, donc elle reste à 0.
-- **Fiche artiste** : la liste « Ses œuvres » montre aussi les œuvres dont l'enquête n'est pas résolue, ce qui révèle leur réponse.
+- **Migration Room destructive** : la base est en version 2 et aucune migration n'est écrite. Si le schéma change, Room recrée la base et **la progression du joueur est perdue** (XP, enquêtes résolues, favoris).
+- **Fiche artiste** : la liste « Ses œuvres » montre aussi les œuvres dont l'enquête n'est pas résolue, ce qui révèle leur réponse. De plus, l'origine et la biographie de l'artiste ne sont pas renseignées lorsqu'elles sont absentes de l'API (ou de l'entité `Artist`).
 - **Floutage** : `Modifier.blur` ne fonctionne qu'à partir d'Android 12 (API 31). Sur Android 9 à 11, l'image du tableau mystère s'affiche nette.
 - **Favoris** : une seule requête charge toutes les œuvres résolues, dans la limite de 100 par requête (limite de l'API).
 - **Éléments de la maquette non faits** : badges « +120 XP » sur la carte de l'enquête du jour, description de l'œuvre et nombre d'indices (`Artwork` n'a pas ces champs), pointillés des œuvres verrouillées, compteur « 7 / 24 découvertes ».
