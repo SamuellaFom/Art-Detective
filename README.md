@@ -13,8 +13,10 @@ Projet du module **Jetpack Compose Android** (ESGI, 2026-2027) réalisé par Sam
 - **Accueil** : niveau du joueur (rang, XP, barre de progression), statistiques (enquêtes résolues, taux de réussite, série de jours - la série augmente si on joue deux jours de suite et repart à 1 après un jour sans jouer) et **enquête du jour** : la première œuvre pas encore résolue, avec une image floutée. Quand toutes les enquêtes sont résolues, un message le dit à la place.
 - **Galerie** : grille des œuvres avec recherche (titre ou artiste) et filtres par style. Les œuvres dont l'enquête n'est pas résolue sont verrouillées : ni image, ni titre, ni artiste ne sont montrés. Un clic ouvre quand même l'enquête.
 - **Enquête** : le tableau est flouté. Le joueur révèle des indices (époque, style, pays) et choisit le peintre parmi 4 propositions. Une bonne réponse débloque l'œuvre et rapporte de l'XP (rejouer une enquête déjà résolue ne rapporte pas d'XP). Une mauvaise réponse compte comme un essai, sans XP ni déblocage.
-- **Fiche artiste** : s'ouvre après une enquête résolue. Elle affiche une œuvre de l'artiste, son nom, ses années et son origine, une courte biographie et la liste de ses œuvres, avec un cœur pour les ajouter aux favoris.
+- **Fiche artiste** : s'ouvre après une enquête résolue. Elle affiche une œuvre de l'artiste, son nom, ses années et son origine, une courte biographie et la liste de ses œuvres : celles déjà résolues sont visibles (avec un cœur), les autres sont verrouillées.
 - **Favoris** : deux onglets, « Œuvres » (favoris dont l'enquête est résolue, avec un cœur pour les retirer) et « Enquêtes » (toutes les œuvres déjà résolues).
+- **Mode hors ligne** : les œuvres déjà chargées sont mises en cache localement et restent accessibles même sans connexion Internet.
+- **Thème clair / sombre** : l'application suit automatiquement le réglage du téléphone.
 
 La progression (XP, enquêtes résolues, favoris) est enregistrée sur le téléphone et conservée d'un lancement à l'autre.
 
@@ -35,8 +37,9 @@ La progression (XP, enquêtes résolues, favoris) est enregistrée sur le télé
 - Navigation Compose
 - Architecture MVVM : ViewModel, use cases, repositories
 - Retrofit + Gson pour l'[API Art Institute of Chicago](https://api.artic.edu/docs/)
-- Room pour la progression du joueur
+- Room pour la progression et le cache des œuvres
 - Coil pour le chargement des images
+- JUnit, Robolectric, kotlinx-coroutines-test, JaCoCo pour les tests
 
 ## Architecture
 
@@ -63,15 +66,16 @@ data (Retrofit, Room, implémentations des repositories)
 
 ### Room
 
-La base `ArtDetectiveDatabase` (version 2) enregistre la progression du joueur :
+La base `ArtDetectiveDatabase` (version 3) enregistre la progression du joueur et le cache des œuvres :
 
 | Table | Contenu |
 |---|---|
 | `player_stats` | une seule ligne : XP, enquêtes résolues, essais, série de jours, dernier jour joué (`lastPlayedDay`) |
 | `unlocked_artworks` | les ids des œuvres dont l'enquête est résolue |
 | `favorite_artworks` | les ids des œuvres en favori |
+| `artworks` | cache des œuvres déjà chargées (titre, artiste, image…) |
 
-`ProgressDao` expose chaque table sous forme de `Flow`. `RoomProgressRepository` combine les trois flux en un `StateFlow<PlayerProgress>` : les écrans se mettent à jour tout seuls dès que la progression change. Seuls les **ids** sont enregistrés. Les œuvres et les artistes sont rechargés depuis l'API.
+`ProgressDao` expose chaque table de progression sous forme de `Flow`. `RoomProgressRepository` combine les trois flux en un `StateFlow<PlayerProgress>` : les écrans se mettent à jour tout seuls dès que la progression change. Les œuvres sont aussi mises en cache : `CachedArtworkRepository` appelle l'API puis enregistre le résultat dans Room ; sans réseau, il renvoie le cache. Seuls les artistes ne sont pas mis en cache.
 
 ### AppContainer
 
@@ -81,22 +85,32 @@ La base `ArtDetectiveDatabase` (version 2) enregistre la progression du joueur :
 
 `ArtDetectiveApp` contient le `NavHost` et la barre du bas. Les écrans reçoivent des fonctions (`onOpenInvestigation`, `onBack`), jamais le `NavController`. Quand une enquête est résolue, elle est retirée de la pile (`popUpTo`) : le bouton Retour de la fiche artiste ne ramène pas sur une enquête déjà résolue.
 
+### Choix techniques
+
+- **AppContainer plutôt que Hilt** : avec 2 repositories, l'injection manuelle suffit et reste lisible.
+- **CachedArtworkRepository est un décorateur du repository réseau** : même interface, une seule ligne changée dans `AppContainer`.
+- **Écrans découpés en `…Screen` (branche le ViewModel) / `…Content` (sans état)** : *state hoisting*, ce qui rend les écrans facilement testables.
+- **JaCoCo (intégré au plugin Android) plutôt que Kover** : aucun plugin supplémentaire à ajouter.
+
 ## Lancer le projet
 
 1. Ouvrir le dossier dans Android Studio.
 2. Attendre la fin de la synchronisation Gradle.
 3. Choisir un émulateur ou un téléphone, puis cliquer sur ▶ Run.
 
-L'application demande **Android 9 (API 28) minimum** et une connexion Internet pour charger les œuvres.
+L'application demande **Android 9 (API 28) minimum** et une connexion Internet au premier lancement ; ensuite, les œuvres déjà vues restent disponibles hors ligne.
 
 ## Lancer les tests
 
 ```bash
-./gradlew assembleDebug   # compile l'application
-./gradlew test            # lance les tests unitaires
+./gradlew assembleDebug                      # compile l'application
+./gradlew test                               # lance les tests unitaires
+./gradlew createDebugUnitTestCoverageReport  # génère le rapport de couverture JaCoCo
 ```
 
-Les tests unitaires couvrent les use cases, les états des écrans et les ViewModels (avec un faux thread principal, `MainDispatcherRule`).
+Le rapport de couverture est généré dans `app/build/reports/coverage/test/debug/index.html`.
+
+Les tests unitaires couvrent les use cases, les états des écrans et les ViewModels (avec un faux thread principal, `MainDispatcherRule`). Les tests couvrent aussi les repositories (vraie base Room en mémoire avec Robolectric) et les écrans Compose (`createComposeRule`).
 
 ### Couverture de tests
 
@@ -122,8 +136,8 @@ fr.esgi.artdetective
 ## Limites connues
 
 - **Enquête du jour** : c'est la première œuvre pas encore résolue, sans limite quotidienne. Dès qu'une enquête est résolue, la suivante prend sa place. Le choix ne dépend pas de la date.
-- **Migration Room destructive** : la base est en version 2 et aucune migration n'est écrite. Si le schéma change, Room recrée la base et **la progression du joueur est perdue** (XP, enquêtes résolues, favoris).
-- **Fiche artiste** : la liste « Ses œuvres » montre aussi les œuvres dont l'enquête n'est pas résolue, ce qui révèle leur réponse. De plus, l'origine et la biographie de l'artiste ne sont pas renseignées lorsqu'elles sont absentes de l'API (ou de l'entité `Artist`).
+- **Migration Room destructive** : la base est en version 3 et aucune migration n'est écrite. Si le schéma change, Room recrée la base et **la progression du joueur est perdue** (XP, enquêtes résolues, favoris).
+- **Fiche artiste** : l'origine et la biographie de l'artiste ne sont pas renseignées lorsqu'elles sont absentes de l'API (ou de l'entité `Artist`).
 - **Floutage** : `Modifier.blur` ne fonctionne qu'à partir d'Android 12 (API 31). Sur Android 9 à 11, l'image du tableau mystère s'affiche nette.
 - **Favoris** : une seule requête charge toutes les œuvres résolues, dans la limite de 100 par requête (limite de l'API).
 - **Éléments de la maquette non faits** : badges « +120 XP » sur la carte de l'enquête du jour, description de l'œuvre et nombre d'indices (`Artwork` n'a pas ces champs), pointillés des œuvres verrouillées, compteur « 7 / 24 découvertes ».
