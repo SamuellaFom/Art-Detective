@@ -10,7 +10,7 @@ Projet du module **Jetpack Compose Android** (ESGI, 2026-2027) réalisé par Sam
 |---|---|---|---|---|
 | <img src="docs/screenshots/home.png" width="160"> | <img src="docs/screenshots/gallery.png" width="160"> | <img src="docs/screenshots/investigation.png" width="160"> | <img src="docs/screenshots/artist.png" width="160"> | <img src="docs/screenshots/favorites.png" width="160"> |
 
-- **Accueil** : niveau du joueur (rang, XP, barre de progression), statistiques (enquêtes résolues, taux de réussite, série de jours — la série augmente si on joue deux jours de suite et repart à 1 après un jour sans jouer) et **enquête du jour** : la première œuvre pas encore résolue, avec une image floutée. Quand toutes les enquêtes sont résolues, un message le dit à la place.
+- **Accueil** : niveau du joueur (rang, XP, barre de progression), statistiques (enquêtes résolues, taux de réussite, série de jours - la série augmente si on joue deux jours de suite et repart à 1 après un jour sans jouer) et **enquête du jour** : la première œuvre pas encore résolue, avec une image floutée. Quand toutes les enquêtes sont résolues, un message le dit à la place.
 - **Galerie** : grille des œuvres avec recherche (titre ou artiste) et filtres par style. Les œuvres dont l'enquête n'est pas résolue sont verrouillées : ni image, ni titre, ni artiste ne sont montrés. Un clic ouvre quand même l'enquête.
 - **Enquête** : le tableau est flouté. Le joueur révèle des indices (époque, style, pays) et choisit le peintre parmi 4 propositions. Une bonne réponse débloque l'œuvre et rapporte de l'XP (rejouer une enquête déjà résolue ne rapporte pas d'XP). Une mauvaise réponse compte comme un essai, sans XP ni déblocage.
 - **Fiche artiste** : s'ouvre après une enquête résolue. Elle affiche une œuvre de l'artiste, son nom, ses années et son origine, une courte biographie et la liste de ses œuvres, avec un cœur pour les ajouter aux favoris.
@@ -59,7 +59,7 @@ data (Retrofit, Room, implémentations des repositories)
 
 ### Retrofit
 
-`ArtInstituteApi` appelle l'API publique de l'Art Institute of Chicago (aucune clé n'est nécessaire) : recherche d'œuvres, œuvres par liste d'ids (`artworks?ids=`) et artistes.
+`ArtInstituteApi` appelle l'API publique de l'Art Institute of Chicago (aucune clé n'est nécessaire) : recherche d'œuvres, œuvres par liste d'ids (`artworks?ids=`) et artistes. En cas d'absence de réseau ou d'échec de requête, les écrans exposent un état d'erreur dédié permettant de relancer le chargement.
 
 ### Room
 
@@ -67,7 +67,7 @@ La base `ArtDetectiveDatabase` (version 2) enregistre la progression du joueur :
 
 | Table | Contenu |
 |---|---|
-| `player_stats` | une seule ligne : XP, enquêtes résolues, essais, série de jours|
+| `player_stats` | une seule ligne : XP, enquêtes résolues, essais, série de jours, dernier jour joué (`lastPlayedDay`) |
 | `unlocked_artworks` | les ids des œuvres dont l'enquête est résolue |
 | `favorite_artworks` | les ids des œuvres en favori |
 
@@ -91,12 +91,21 @@ L'application demande **Android 9 (API 28) minimum** et une connexion Internet p
 
 ## Lancer les tests
 
-```
+```bash
 ./gradlew assembleDebug   # compile l'application
 ./gradlew test            # lance les tests unitaires
 ```
 
 Les tests unitaires couvrent les use cases, les états des écrans et les ViewModels (avec un faux thread principal, `MainDispatcherRule`).
+
+### Couverture de tests
+
+| Mesure | Couverture |
+|---|---|
+| Lignes | 77 % (1 563 lignes testées sur 2 028) |
+| Instructions | 70 % |
+| Méthodes | 75 % |
+| Branches | 57 % |
 
 ## Organisation du code
 
